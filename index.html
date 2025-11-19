@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>데이터베이스 유형별 애니메이션</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #667eea;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .canvas-area {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 40px;
+            min-height: 500px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .page-indicator {
+            font-size: 16px;
+            color: #4a5568;
+            font-weight: bold;
+        }
+
+        /* 계층형 데이터베이스 */
+        .hierarchical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .node {
+            background: #4299e1;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .node.active {
+            background: #2c5aa0;
+            transform: scale(1.15);
+        }
+
+        .level {
+            display: flex;
+            gap: 20px;
+        }
+
+        .connector {
+            width: 2px;
+            height: 20px;
+            background: #cbd5e0;
+            margin: 0 auto;
+            transition: background 0.3s;
+        }
+
+        .connector.active {
+            background: #4299e1;
+            animation: pulse 0.5s;
+        }
+
+        /* 네트워크형 데이터베이스 */
+        .network {
+            position: relative;
+            height: 400px;
+        }
+
+        .network-node {
+            position: absolute;
+            background: #48bb78;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50%;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transition: transform 0.3s, background 0.3s;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .network-node.active {
+            background: #2f855a;
+            transform: scale(1.2);
+        }
+
+        .network-line {
+            position: absolute;
+            background: #cbd5e0;
+            height: 2px;
+            transform-origin: left center;
+            transition: background 0.3s;
+        }
+
+        .network-line.active {
+            background: #48bb78;
+            animation: pulse 0.5s;
+        }
+
+        /* 관계형 데이터베이스 */
+        .relational {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .table {
+            background: white;
+            border: 3px solid #ed8936;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .table.active {
+            border-color: #c05621;
+            transform: scale(1.05);
+        }
+
+        .table-header {
+            background: #ed8936;
+            color: white;
+            padding: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .table-row {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+            transition: background 0.3s;
+        }
+
+        .table-row.active {
+            background: #feebc8;
+        }
+
+        /* 객체지향형 데이터베이스 */
+        .object-oriented {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .object {
+            background: white;
+            border: 3px solid #9f7aea;
+            border-radius: 15px;
+            padding: 20px;
+            width: 180px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .object.active {
+            border-color: #6b46c1;
+            transform: scale(1.1);
+        }
+
+        .object-header {
+            background: #9f7aea;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .object-property {
+            background: #f7fafc;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #4a5568;
+        }
+
+        .object-method {
+            background: #e9d8fd;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #553c9a;
+        }
+
+        .description {
+            text-align: center;
+            color: #4a5568;
+            margin-top: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📊 데이터베이스 유형</h1>
+    <div class="subtitle" id="subtitle">계층형 데이터베이스</div>
+
+    <div class="canvas-area" id="canvas">
+        <!-- 여기에 각 데이터베이스 유형이 표시됨 -->
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" disabled>⬅ 이전</button>
+        <div class="page-indicator" id="indicator">1 / 4</div>
+        <button class="nav-btn" id="nextBtn">다음 ➡</button>
+    </div>
+
+    <div class="description" id="description"></div>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const subtitle = document.getElementById('subtitle');
+    const description = document.getElementById('description');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const indicator = document.getElementById('indicator');
+
+    let currentPage = 0;
+    let animationInterval = null;
+
+    const databases = [
+        {
+            name: '계층형 데이터베이스',
+            description: '트리 구조로 데이터를 조직화합니다. 부모-자식 관계가 명확하며, 각 자식은 하나의 부모만 가질 수 있습니다.',
+            render: renderHierarchical
+        },
+        {
+            name: '네트워크형 데이터베이스',
+            description: '그래프 구조로 데이터를 표현합니다. 여러 부모-자식 관계를 가질 수 있어 복잡한 관계를 표현할 수 있습니다.',
+            render: renderNetwork
+        },
+        {
+            name: '관계형 데이터베이스',
+            description: '테이블 형태로 데이터를 저장합니다. 행과 열로 구성되며, SQL을 통해 데이터를 관리합니다. 가장 널리 사용되는 데이터베이스입니다.',
+            render: renderRelational
+        },
+        {
+            name: '객체지향형 데이터베이스',
+            description: '객체 단위로 데이터를 저장합니다. 속성과 메서드를 함께 저장하여 객체지향 프로그래밍과 자연스럽게 통합됩니다.',
+            render: renderObjectOriented
+        }
+    ];
+
+    function renderHierarchical() {
+        canvas.innerHTML = `
+            <div class="hierarchical">
+                <div class="node" data-index="0">CEO</div>
+                <div class="connector"></div>
+                <div class="level">
+                    <div>
+                        <div class="node" data-index="1">관리자 A</div>
+                        <div class="connector"></div>
+                        <div class="level">
+                            <div class="node" data-index="2">직원 1</div>
+                            <div class="node" data-index="3">직원 2</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="node" data-index="4">관리자 B</div>
+                        <div class="connector"></div>
+                        <div class="level">
+                            <div class="node" data-index="5">직원 3</div>
+                            <div class="node" data-index="6">직원 4</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        animateHierarchical();
+    }
+
+    function animateHierarchical() {
+        const nodes = document.querySelectorAll('.node');
+        const connectors = document.querySelectorAll('.connector');
+        let index = 0;
+
+        animationInterval = setInterval(() => {
+            nodes.forEach(n => n.classList.remove('active'));
+            connectors.forEach(c => c.classList.remove('active'));
+
+            if (index < nodes.length) {
+                nodes[index].classList.add('active');
+                if (index > 0) {
+                    connectors[Math.floor((index - 1) / 2)].classList.add('active');
+                }
+                index++;
+            } else {
+                index = 0;
+            }
+        }, 800);
+    }
+
+    function renderNetwork() {
+        canvas.innerHTML = `
+            <div class="network">
+                <div class="network-node" style="left: 50%; top: 50px; transform: translateX(-50%);" data-index="0">노드 A</div>
+                <div class="network-node" style="left: 20%; top: 200px;" data-index="1">노드 B</div>
+                <div class="network-node" style="left: 80%; top: 200px;" data-index="2">노드 C</div>
+                <div class="network-node" style="left: 35%; top: 320px;" data-index="3">노드 D</div>
+                <div class="network-node" style="left: 65%; top: 320px;" data-index="4">노드 E</div>
+            </div>
+        `;
+
+        // 라인 그리기
+        const lines = [
+            { from: 0, to: 1 }, { from: 0, to: 2 },
+            { from: 1, to: 3 }, { from: 1, to: 4 },
+            { from: 2, to: 3 }, { from: 2, to: 4 },
+            { from: 3, to: 4 }
+        ];
+
+        const networkDiv = document.querySelector('.network');
+        const nodes = document.querySelectorAll('.network-node');
+
+        lines.forEach((line, idx) => {
+            const from = nodes[line.from].getBoundingClientRect();
+            const to = nodes[line.to].getBoundingClientRect();
+            const networkRect = networkDiv.getBoundingClientRect();
+
+            const x1 = from.left - networkRect.left + from.width / 2;
+            const y1 = from.top - networkRect.top + from.height / 2;
+            const x2 = to.left - networkRect.left + to.width / 2;
+            const y2 = to.top - networkRect.top + to.height / 2;
+
+            const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+
+            const lineDiv = document.createElement('div');
+            lineDiv.className = 'network-line';
+            lineDiv.style.width = length + 'px';
+            lineDiv.style.left = x1 + 'px';
+            lineDiv.style.top = y1 + 'px';
+            lineDiv.style.transform = `rotate(${angle}deg)`;
+            lineDiv.dataset.index = idx;
+            networkDiv.appendChild(lineDiv);
+        });
+
+        animateNetwork();
+    }
+
+    function animateNetwork() {
+        const nodes = document.querySelectorAll('.network-node');
+        const lines = document.querySelectorAll('.network-line');
+        let index = 0;
+
+        animationInterval = setInterval(() => {
+            nodes.forEach(n => n.classList.remove('active'));
+            lines.forEach(l => l.classList.remove('active'));
+
+            if (index < nodes.length) {
+                nodes[index].classList.add('active');
+                lines.forEach(line => {
+                    const lineIndex = parseInt(line.dataset.index);
+                    if (lineIndex <= index) {
+                        line.classList.add('active');
+                    }
+                });
+                index++;
+            } else {
+                index = 0;
+            }
+        }, 1000);
+    }
+
+    function renderRelational() {
+        canvas.innerHTML = `
+            <div class="relational">
+                <div class="table" data-index="0">
+                    <div class="table-header">학생 테이블</div>
+                    <div class="table-row" data-row="0">학번: 001</div>
+                    <div class="table-row" data-row="1">이름: 홍길동</div>
+                    <div class="table-row" data-row="2">학과: 컴퓨터</div>
+                </div>
+                <div class="table" data-index="1">
+                    <div class="table-header">과목 테이블</div>
+                    <div class="table-row" data-row="0">과목코드: CS101</div>
+                    <div class="table-row" data-row="1">과목명: DB</div>
+                    <div class="table-row" data-row="2">학점: 3</div>
+                </div>
+                <div class="table" data-index="2">
+                    <div class="table-header">수강 테이블</div>
+                    <div class="table-row" data-row="0">학번: 001</div>
+                    <div class="table-row" data-row="1">과목: CS101</div>
+                    <div class="table-row" data-row="2">성적: A+</div>
+                </div>
+            </div>
+        `;
+
+        animateRelational();
+    }
+
+    function animateRelational() {
+        const tables = document.querySelectorAll('.table');
+        const rows = document.querySelectorAll('.table-row');
+        let index = 0;
+
+        animationInterval = setInterval(() => {
+            tables.forEach(t => t.classList.remove('active'));
+            rows.forEach(r => r.classList.remove('active'));
+
+            const tableIndex = Math.floor(index / 3);
+            const rowIndex = index % 3;
+
+            if (tableIndex < tables.length) {
+                tables[tableIndex].classList.add('active');
+                const currentRows = tables[tableIndex].querySelectorAll('.table-row');
+                if (currentRows[rowIndex]) {
+                    currentRows[rowIndex].classList.add('active');
+                }
+                index++;
+            } else {
+                index = 0;
+            }
+        }, 700);
+    }
+
+    function renderObjectOriented() {
+        canvas.innerHTML = `
+            <div class="object-oriented">
+                <div class="object" data-index="0">
+                    <div class="object-header">학생 객체</div>
+                    <div class="object-property">이름: 홍길동</div>
+                    <div class="object-property">학번: 001</div>
+                    <div class="object-method">등록하기()</div>
+                    <div class="object-method">수강신청()</div>
+                </div>
+                <div class="object" data-index="1">
+                    <div class="object-header">과목 객체</div>
+                    <div class="object-property">과목명: DB</div>
+                    <div class="object-property">교수: 김교수</div>
+                    <div class="object-method">강의하기()</div>
+                    <div class="object-method">평가하기()</div>
+                </div>
+                <div class="object" data-index="2">
+                    <div class="object-header">성적 객체</div>
+                    <div class="object-property">학생: 001</div>
+                    <div class="object-property">점수: 95</div>
+                    <div class="object-method">계산하기()</div>
+                    <div class="object-method">출력하기()</div>
+                </div>
+            </div>
+        `;
+
+        animateObjectOriented();
+    }
+
+    function animateObjectOriented() {
+        const objects = document.querySelectorAll('.object');
+        let index = 0;
+
+        animationInterval = setInterval(() => {
+            objects.forEach(o => o.classList.remove('active'));
+
+            if (index < objects.length) {
+                objects[index].classList.add('active');
+                index++;
+            } else {
+                index = 0;
+            }
+        }, 1000);
+    }
+
+    function updatePage() {
+        clearInterval(animationInterval);
+
+        const db = databases[currentPage];
+        subtitle.textContent = db.name;
+        description.textContent = db.description;
+        indicator.textContent = `${currentPage + 1} / ${databases.length}`;
+
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage === databases.length - 1;
+
+        db.render();
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (currentPage > 0) {
+            currentPage--;
+            updatePage();
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentPage < databases.length - 1) {
+            currentPage++;
+            updatePage();
+        }
+    });
+
+    // 초기 렌더링
+    updatePage();
+</script>
+</body>
+</html>
